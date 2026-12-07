@@ -61,54 +61,6 @@ void hubungkanPemainKeTim(ListParent &LP, string namaTim, adrChild C) {
     }
 }
 
-//fungsi umum hapus
-void deleteFirstParent(ListParent &LP, adrParent &P) {
-    P = LP.first;
-    if (LP.first != NULL) {
-        LP.first = LP.first->next;
-        P->next = NULL;
-    }
-}
-
-void deleteAfterParent(ListParent &LP, adrParent prec, adrParent &P) {
-    if (prec != NULL && prec->next != NULL) {
-        P = prec->next;
-        prec->next = P->next;
-        P->next = NULL;
-    } else {
-        P = NULL;
-    }
-}
-
-void hapusRelasiPemain(ListParent &LP, string namaTim, string idPemain) {
-    adrParent p = findParent(LP, namaTim);
-    if (p != NULL) {
-        adrChild c = p->players.first;
-        adrChild prec = NULL;
-        bool found = false;
-        while (c != NULL && !found) {
-            if (c->info.idPemain == idPemain) {
-                found = true;
-            } else {
-                prec = c;
-                c = c->next;
-            }
-        }
-        if (found) {
-            if (c == p->players.first) {
-                p->players.first = c->next;
-            } else if (prec != NULL) {
-                prec->next = c->next;
-            }
-            dealokasiChild(c);
-            cout << "[Sukses] Relasi pemain " << idPemain << " dengan tim " << namaTim << " dihapus.\n";
-        } else {
-            cout << "[Gagal] Pemain " << idPemain << " tidak ditemukan di tim " << namaTim << ".\n";
-        }
-    } else {
-        cout << "[Gagal] Tim " << namaTim << " tidak ditemukan.\n";
-    }
-}
 // fungsi pengecekan dan pencarian
 adrParent findParent(ListParent LP, string namaTim) {
     adrParent p = LP.first;

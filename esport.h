@@ -44,6 +44,17 @@ struct ListParent {
     adrParent first;
 };
 
+// BST
+typedef struct NodeBST* adrBST;
+struct NodeBST {
+    InfoPemain info;
+    adrBST left;
+    adrBST right;
+};
+struct BST {
+    adrBST root;
+};
+
 void createListParent(ListParent &LP);
 void createListChild(ListChild &LC);
 adrParent alokasiParent(InfoTim data);
@@ -60,6 +71,8 @@ void hubungkanPemainKeTim(ListParent &LP, string namaTim, adrChild C);
 void deleteFirstParent(ListParent &LP, adrParent &P);
 void deleteAfterParent(ListParent &LP, adrParent prec, adrParent &P);
 void hapusRelasiPemain(ListParent &LP, string namaTim, string idPemain);
+void hapusTim(ListParent &LP, string namaTim, BST &T);
+void hapusPemain(ListParent &LP, string idPemain, BST &T);
 
 //fungsi pencarian dan pengecheckan
 adrParent findParent(ListParent LP, string namaTim);
@@ -75,3 +88,21 @@ void printAllChildAndParent(ListParent LP);
 int countChildOfParent(ListParent LP, string namaTim);
 int countParentOfChild(ListParent LP, string idPemain);
 #endif // ESPORT_H_INCLUDED
+
+//primitif BST & fungsi umum BST
+void createBST(BST &T);
+adrBST alokasiBST(InfoPemain data);
+void dealokasiBST(adrBST P);
+
+void insertBST(adrBST &root, InfoPemain data);
+adrBST searchBST(adrBST root, int poin, string idPemain);
+adrBST findMinBST(adrBST root);
+adrBST findMaxBST(adrBST root);
+
+void deleteBST(adrBST &root, int poin, string idPemain);
+void inOrder(adrBST root);
+void preOrder(adrBST root);
+void postOrder(adrBST root);
+int getTinggiPohon(adrBST root);
+int getJumlahNode(adrBST root);
+void tampilkanInfoStatistikBST(BST T);
