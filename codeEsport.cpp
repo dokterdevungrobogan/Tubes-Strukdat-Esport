@@ -194,3 +194,94 @@ int countParentOfChild(ListParent LP, string idPemain) {
     }
     return 0;
 }
+
+void tambahPoinPemain(ListParent &LP, BST &T, string idPemain, int tambahanPoin) {
+    adrParent parent = NULL;
+    adrChild c = findChildGlobal(LP, idPemain, parent);
+    if (c != NULL) {
+        int poinLama = c->info.poin;
+        deleteBST(T.root, poinLama, c->info.idPemain);
+        c->info.poin = c->info.poin + tambahanPoin;
+        insertBST(T.root, c->info);
+        cout << "[Sukses] Poin pemain " << c->info.nickname
+             << " diperbarui dari " << poinLama << " menjadi "
+             << c->info.poin << " (BST berhasil diupdate).\n";
+    } else {
+        cout << "[Gagal] Pemain dengan ID " << idPemain << " tidak ditemukan.\n";
+    }
+}
+
+void reverseInOrder(adrBST root, int &rank) {
+    if (root != NULL) {
+        reverseInOrder(root->right, rank);
+        cout << "  " << rank << ". "
+             << "[" << root->info.idPemain << "] "
+             << root->info.nickname << " | Role: "
+             << root->info.role << " | Poin: "
+             << root->info.poin << "\n";
+        rank++;
+        reverseInOrder(root->left, rank);
+    }
+}
+
+void tampilkanLeaderboard(BST T) {
+    cout << "\n=======================================================\n";
+    cout << "             PAPAN PERINGKAT PEMAIN (LEADERBOARD)       \n";
+    cout << "=======================================================\n";
+    if (T.root == NULL) {
+        cout << "Belum ada pemain di papan peringkat.\n";
+    } else {
+        int rank = 1;
+        reverseInOrder(T.root, rank);
+    }
+    cout << "=======================================================\n";
+}
+
+int hitungTotalPoinTim(adrParent P) {
+    int total = 0;
+    if (P != NULL) {
+        adrChild c = P->players.first;
+        while (c != NULL) {
+            total = total + c->info.poin;
+            c = c->next;
+        }
+    }
+    return total;
+}
+
+void tampilkanKlasemenTim(ListParent LP) {
+    cout << "\n=======================================================\n";
+    cout << "              KLASEMEN TIM E-SPORT (TOTAL POIN)        \n";
+    cout << "=======================================================\n";
+    if (LP.first == NULL) {
+        cout << "Belum ada data tim.\n";
+    } else {
+        // Cari tim dengan poin tertinggi
+        adrParent p = LP.first;
+        adrParent topTeam = NULL;
+        int maxPoints = -1;
+        while (p != NULL) {
+            int totPoin = hitungTotalPoinTim(p);
+            cout << "Tim: " << p->info.namaTim
+                 << " (" << p->info.asalKampus << ") | Pelatih: "
+                 << p->info.pelatih << " | Total Poin: "
+                 << totPoin << " pts\n";
+            if (totPoin > maxPoints) {
+                maxPoints = totPoin;
+                topTeam = p;
+            }
+            p = p->next;
+        }
+        if (topTeam != NULL) {
+            cout << "-------------------------------------------------------\n";
+            cout << ">> PEMIMPIN KLASEMEN SAAT INI: " << topTeam->info.namaTim
+                 << " dengan total " << maxPoints << " poin! <<\n";
+        }
+    }
+    cout << "=======================================================\n";
+}
+
+void diskualifikasiTim(ListParent &LP, BST &T, string namaTim) {
+    cout << "\n[PROSES DISKUALIFIKASI TIM: " << namaTim << "]\n";
+    hapusTim(LP, namaTim, T);
+}

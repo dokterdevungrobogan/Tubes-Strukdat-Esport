@@ -87,7 +87,14 @@ void printAllChildAndParent(ListParent LP);
 //fungsi hitung
 int countChildOfParent(ListParent LP, string namaTim);
 int countParentOfChild(ListParent LP, string idPemain);
-#endif // ESPORT_H_INCLUDED
+
+//fungsi khusus topic 4
+void tambahPoinPemain(ListParent &LP, BST &T, string idPemain, int tambahanPoin);
+void reverseInOrder(adrBST root, int &rank);
+void tampilkanLeaderboard(BST T);
+int hitungTotalPoinTim(adrParent P);
+void tampilkanKlasemenTim(ListParent LP);
+void diskualifikasiTim(ListParent &LP, BST &T, string namaTim);
 
 //primitif BST & fungsi umum BST
 void createBST(BST &T);
@@ -106,3 +113,5 @@ void postOrder(adrBST root);
 int getTinggiPohon(adrBST root);
 int getJumlahNode(adrBST root);
 void tampilkanInfoStatistikBST(BST T);
+
+#endif // ESPORT_H_INCLUDED
