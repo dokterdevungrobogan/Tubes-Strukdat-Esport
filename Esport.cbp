@@ -30,9 +30,21 @@
 		</Build>
 		<Compiler>
 			<Add option="-Wall" />
-			<Add option="-fexceptions" />
+			<Add option="-std=c++11" />
 		</Compiler>
 		<Unit filename="main.cpp" />
+		<Unit filename="Parent.cpp" />
+		<Unit filename="Child.cpp" />
+		<Unit filename="MLL.cpp" />
+		<Unit filename="BSTDasar.cpp" />
+		<Unit filename="BSTHapus.cpp" />
+		<Unit filename="BSTTraversal.cpp" />
+		<Unit filename="Turnamen.cpp" />
+		<Unit filename="Saran.cpp" />
+		<Unit filename="esport.h" />
+		<Unit filename="child.h" />
+		<Unit filename="parent.h" />
+		<Unit filename="bst.h" />
 		<Extensions>
 			<lib_finder disable_auto="1" />
 		</Extensions>

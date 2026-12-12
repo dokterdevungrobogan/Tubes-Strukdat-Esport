@@ -1,14 +1,7 @@
-#include <iostream>
 #include "esport.h"
+#include <sstream>
 
-using namespace std;
-
-int main() {
-    ListParent LP;
-    BST T;
-    createListParent(LP);
-    createBST(T);
-
+void contoh(ListParent &LP, BST &T) {
     InfoTim t1 = {"RRQ", "Jakarta", "Acil"};
     InfoTim t2 = {"ONIC", "Bandung", "Yeb"};
     InfoTim t3 = {"EVOS", "Surabaya", "Age"};
@@ -24,69 +17,218 @@ int main() {
     InfoPemain p5 = {"P05", "Branz", "GoldLaner", 95};
     InfoPemain p6 = {"P06", "Tazz", "Jungler", 105};
 
-    hubungkanPemainKeTim(LP, "RRQ", alokasiChild(p1));
-    hubungkanPemainKeTim(LP, "RRQ", alokasiChild(p2));
-    hubungkanPemainKeTim(LP, "ONIC", alokasiChild(p3));
-    hubungkanPemainKeTim(LP, "ONIC", alokasiChild(p4));
-    hubungkanPemainKeTim(LP, "EVOS", alokasiChild(p5));
-    hubungkanPemainKeTim(LP, "EVOS", alokasiChild(p6));
+    daftarPemain(LP, T, "RRQ", p1);
+    daftarPemain(LP, T, "RRQ", p2);
+    daftarPemain(LP, T, "ONIC", p3);
+    daftarPemain(LP, T, "ONIC", p4);
+    daftarPemain(LP, T, "EVOS", p5);
+    daftarPemain(LP, T, "EVOS", p6);
 
-    insertBST(T.root, p1);
-    insertBST(T.root, p2);
-    insertBST(T.root, p3);
-    insertBST(T.root, p4);
-    insertBST(T.root, p5);
-    insertBST(T.root, p6);
+}
 
-    cout << "=== TAMPILKAN PARENT & CHILD ===\n";
-    printAllParentAndChild(LP);
+struct Selesai {};
+string baca(string label) {
+    string s;
+    while (true) {
+        cout << label << ": ";
+        if (!getline(cin, s)) throw Selesai();
+        size_t awal = s.find_first_not_of(" \t\r");
+        if (awal != string::npos)
+            return s.substr(awal, s.find_last_not_of(" \t\r") - awal + 1);
+        cout << "Kolom wajib diisi.\n";
+    }
+}
 
-    cout << "\n=== TAMPILKAN CHILD & PARENT ===\n";
-    printAllChildAndParent(LP);
+int angka(string label) {
+    int x;
+    char sisa;
+    while (true) {
+        istringstream input(baca(label));
+        if (input >> x && !(input >> sisa) && x >= 0) return x;
+        cout << "Gunakan bilangan bulat nonnegatif.\n";
+    }
+}
 
-    cout << "\n=== CARI, CEK RELASI & HITUNG MLL ===\n";
-    adrParent cariTim = findParent(LP, "RRQ");
-    adrParent parentTemu = NULL;
-    adrChild cariPemain = findChildGlobal(LP, "P03", parentTemu);
+void menuMLL(ListParent &L, BST &T) {
+    while (true) {
+        cout << "\n--- MANAJEMEN TIM & PEMAIN (MLL) ---\n"
+             << "1. Tambah tim\n"
+             << "2. Daftar pemain\n"
+             << "3. Tampilkan tim & pemain\n"
+             << "4. Tampilkan pemain & tim\n"
+             << "5. Cari tim\n"
+             << "6. Cari pemain\n"
+             << "7. Cek relasi\n"
+             << "8. Hapus pemain\n"
+             << "9. Hapus tim\n"
+             << "10. Hapus relasi sekaligus pemain\n"
+             << "0. Kembali ke Menu Utama\n";
+        int op = angka("Pilihan");
+        string tim, id;
+        adrParent p = NULL;
+        adrChild c = NULL;
+        switch (op) {
+        case 0: return;
+        case 1: {
+            InfoTim t;
+            t.namaTim = baca("Nama tim");
+            if (findParent(L, t.namaTim)) {
+                cout << "Nama tim sudah ada.\n";
+                break;
+            }
+            t.asalKampus = baca("Asal kampus");
+            t.pelatih = baca("Pelatih");
+            insertFirstParent(L, alokasiParent(t));
+            cout << "Tim ditambahkan.\n";
+            break;
+        }
+        case 2: {
+            tim = baca("Nama tim");
+            InfoPemain d;
+            d.idPemain = baca("ID");
+            d.nickname = baca("Nickname");
+            d.role = baca("Role");
+            d.poin = angka("Poin awal");
+            cout << (daftarPemain(L, T, tim, d) ? "Pemain terdaftar.\n" :
+                     "Tim tidak ditemukan atau ID sudah ada.\n");
+            break;
+        }
+        case 3: printAllParentAndChild(L); break;
+        case 4: printAllChildAndParent(L); break;
+        case 5:
+            tim = baca("Nama tim");
+            p = findParent(L, tim);
+            if (p) cout << tim << " | " << p->info.asalKampus << " | Pelatih "
+                        << p->info.pelatih << " | " << countChildOfParent(L, tim)
+                        << " pemain | " << hitungTotalPoinTim(p) << " poin\n";
+            else cout << "Tim tidak ditemukan.\n";
+            break;
+        case 6:
+            id = baca("ID");
+            c = findChildGlobal(L, id, p);
+            if (c) cout << c->info.nickname << " | " << c->info.role << " | "
+                        << c->info.poin << " poin | " << p->info.namaTim
+                        << " | Jumlah tim " << countParentOfChild(L, id) << "\n";
+            else cout << "Pemain tidak ditemukan.\n";
+            break;
+        case 7:
+            tim = baca("Tim");
+            cout << (isBerelasi(L, tim, baca("ID")) ? "Terhubung\n" : "Tidak terhubung\n");
+            break;
+        case 8: hapusPemain(L, baca("ID"), T); break;
+        case 9: hapusTim(L, baca("Nama tim"), T); break;
+        case 10:
+            tim = baca("Tim");
+            hapusRelasiPemain(L, T, tim, baca("ID yang akan dihapus"));
+            break;
+        default: cout << "Pilihan tidak tersedia.\n";
+        }
+    }
+}
 
-    cout << boolalpha;
-    cout << "Cari Tim RRQ       : " << cariTim->info.namaTim << endl;
-    cout << "Cari Pemain P03    : " << cariPemain->info.nickname << endl;
-    cout << "Relasi RRQ - P01   : " << isBerelasi(LP, "RRQ", "P01") << endl;
-    cout << "Jumlah Pemain ONIC : " << countChildOfParent(LP, "ONIC") << endl;
-    cout << "Jumlah Tim P01     : " << countParentOfChild(LP, "P01") << endl;
+void menuBST(BST &T) {
+    while (true) {
+        cout << "\n--- PERINGKAT & ANALISIS (BST) ---\n"
+             << "1. Tampilkan leaderboard (reverse in-order)\n"
+             << "2. Cari pemain di BST\n"
+             << "3. Traversal & statistik BST\n"
+             << "0. Kembali ke Menu Utama\n";
+        int op = angka("Pilihan");
+        string id;
+        switch (op) {
+        case 0: return;
+        case 1: tampilkanLeaderboard(T); break;
+        case 2: {
+            id = baca("ID");
+            adrBST r = searchBST(T.root, angka("Poin"), id);
+            cout << (r ? r->pemain->info.nickname : "Tidak ditemukan") << "\n";
+            break;
+        }
+        case 3:
+            cout << "In-order\n"; inOrder(T.root);
+            cout << "Pre-order\n"; preOrder(T.root);
+            cout << "Post-order\n"; postOrder(T.root);
+            tampilkanInfoStatistikBST(T);
+            break;
+        default: cout << "Pilihan tidak tersedia.\n";
+        }
+    }
+}
 
-    cout << "\n=== HAPUS 1 PEMAIN (MLL & BST) ===\n";
-    hapusPemain(LP, "P06", T);
+void menuTurnamen(ListParent &L, BST &T) {
+    while (true) {
+        cout << "\n--- OPERASI TURNAMEN ---\n"
+             << "1. Tambah poin pemain\n"
+             << "2. Klasemen tim\n"
+             << "3. Diskualifikasi tim\n"
+             << "0. Kembali ke Menu Utama\n";
+        int op = angka("Pilihan");
+        string id;
+        switch (op) {
+        case 0: return;
+        case 1:
+            id = baca("ID");
+            tambahPoinPemain(L, T, id, angka("Tambahan poin"));
+            break;
+        case 2: tampilkanKlasemenTim(L); break;
+        case 3: diskualifikasiTim(L, T, baca("Nama tim")); break;
+        default: cout << "Pilihan tidak tersedia.\n";
+        }
+    }
+}
 
-    cout << "\n=== PENCARIAN & TRAVERSAL BST ===\n";
-    adrBST hasilBST = searchBST(T.root, 180, "P03");
-    cout << "Search BST (180, P03): " << hasilBST->info.nickname << endl;
+void menuFiturTambahan(ListParent &L) {
+    while (true) {
+        cout << "\n--- FITUR TAMBAHAN ---\n"
+             << "1. Transfer pemain\n"
+             << "2. MVP per tim\n"
+             << "3. Jadwal pertandingan acak\n"
+             << "0. Kembali ke Menu Utama\n";
+        int op = angka("Pilihan");
+        string id, tim;
+        switch (op) {
+        case 0: return;
+        case 1:
+            id = baca("ID");
+            tim = baca("Tim tujuan");
+            cout << (transferPemain(L, id, tim) ? "Transfer berhasil.\n" :
+                     "Periksa ID dan pastikan tim tujuan ada dan berbeda.\n");
+            break;
+        case 2: tampilkanMVP(L); break;
+        case 3: jadwalAcak(L); break;
+        default: cout << "Pilihan tidak tersedia.\n";
+        }
+    }
+}
 
-    cout << "\n-- In-Order --\n";
-    inOrder(T.root);
-    cout << "\n-- Pre-Order --\n";
-    preOrder(T.root);
-    cout << "\n-- Post-Order --\n";
-    postOrder(T.root);
+void menu(ListParent &L, BST &T) {
+    if (baca("Pakai data contoh RRQ, ONIC, EVOS? (y/n)") == "y") contoh(L,T);
+    while (true) {
+        cout << "\n=== TURNAMEN E-SPORT ===\n"
+             << "1. Manajemen Tim & Pemain (MLL)\n"
+             << "2. Peringkat & Analisis (BST)\n"
+             << "3. Operasi Turnamen\n"
+             << "4. Fitur Tambahan\n"
+             << "0. Keluar\n";
+        int op = angka("Pilihan");
+        switch (op) {
+        case 0: return;
+        case 1: menuMLL(L, T); break;
+        case 2: menuBST(T); break;
+        case 3: menuTurnamen(L, T); break;
+        case 4: menuFiturTambahan(L); break;
+        default: cout << "Pilihan tidak tersedia.\n";
+        }
+    }
+}
 
-    tampilkanInfoStatistikBST(T);
-
-    cout << "\n=== KHUSUS: TAMBAH POIN PEMAIN & UPDATE BST ===\n";
-    tambahPoinPemain(LP, T, "P01", 100);
-
-    cout << "\n=== KHUSUS: LEADERBOARD (REVERSE IN-ORDER) ===\n";
-    tampilkanLeaderboard(T);
-
-    cout << "\n=== KHUSUS: KLASEMEN TIM ===\n";
-    tampilkanKlasemenTim(LP);
-
-    cout << "\n=== KHUSUS: DISKUALIFIKASI TIM ===\n";
-    diskualifikasiTim(LP, T, "EVOS");
-
-    cout << "\n=== KONDISI AKHIR MLL & LEADERBOARD ===\n";
-    printAllParentAndChild(LP);
-    tampilkanLeaderboard(T);
-
+int main() {
+    ListParent L;
+    BST T;
+    createListParent(L);
+    createBST(T);
+    try { menu(L,T); }
+    catch (Selesai &) { cout << "\nInput berakhir.\n"; }
+    bersihkan(L,T);
     return 0;
 }
