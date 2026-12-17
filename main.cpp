@@ -74,13 +74,11 @@ void menuMLL(ListParent &L, BST &T) {
             t.namaTim = baca("Nama tim");
             if (findParent(L, t.namaTim)) {
                 cout << "Nama tim sudah ada.\n";
-                break;
             }
             t.asalKampus = baca("Asal kampus");
             t.pelatih = baca("Pelatih");
             insertFirstParent(L, alokasiParent(t));
             cout << "Tim ditambahkan.\n";
-            break;
         }
         case 2: {
             tim = baca("Nama tim");
@@ -91,10 +89,9 @@ void menuMLL(ListParent &L, BST &T) {
             d.poin = angka("Poin awal");
             cout << (daftarPemain(L, T, tim, d) ? "Pemain terdaftar.\n" :
                      "Tim tidak ditemukan atau ID sudah ada.\n");
-            break;
         }
-        case 3: printAllParentAndChild(L); break;
-        case 4: printAllChildAndParent(L); break;
+        case 3: printAllParentAndChild(L);
+        case 4: printAllChildAndParent(L);
         case 5:
             tim = baca("Nama tim");
             p = findParent(L, tim);
@@ -102,7 +99,6 @@ void menuMLL(ListParent &L, BST &T) {
                         << p->info.pelatih << " | " << countChildOfParent(L, tim)
                         << " pemain | " << hitungTotalPoinTim(p) << " poin\n";
             else cout << "Tim tidak ditemukan.\n";
-            break;
         case 6:
             id = baca("ID");
             c = findChildGlobal(L, id, p);
@@ -110,17 +106,14 @@ void menuMLL(ListParent &L, BST &T) {
                         << c->info.poin << " poin | " << p->info.namaTim
                         << " | Jumlah tim " << countParentOfChild(L, id) << "\n";
             else cout << "Pemain tidak ditemukan.\n";
-            break;
         case 7:
             tim = baca("Tim");
             cout << (isBerelasi(L, tim, baca("ID")) ? "Terhubung\n" : "Tidak terhubung\n");
-            break;
-        case 8: hapusPemain(L, baca("ID"), T); break;
-        case 9: hapusTim(L, baca("Nama tim"), T); break;
+        case 8: hapusPemain(L, baca("ID"), T);
+        case 9: hapusTim(L, baca("Nama tim"), T);
         case 10:
             tim = baca("Tim");
             hapusRelasiPemain(L, T, tim, baca("ID yang akan dihapus"));
-            break;
         default: cout << "Pilihan tidak tersedia.\n";
         }
     }
@@ -137,19 +130,17 @@ void menuBST(BST &T) {
         string id;
         switch (op) {
         case 0: return;
-        case 1: tampilkanLeaderboard(T); break;
+        case 1: tampilkanLeaderboard(T);
         case 2: {
             id = baca("ID");
             adrBST r = searchBST(T.root, angka("Poin"), id);
             cout << (r ? r->pemain->info.nickname : "Tidak ditemukan") << "\n";
-            break;
         }
         case 3:
             cout << "In-order\n"; inOrder(T.root);
             cout << "Pre-order\n"; preOrder(T.root);
             cout << "Post-order\n"; postOrder(T.root);
             tampilkanInfoStatistikBST(T);
-            break;
         default: cout << "Pilihan tidak tersedia.\n";
         }
     }
@@ -169,9 +160,8 @@ void menuTurnamen(ListParent &L, BST &T) {
         case 1:
             id = baca("ID");
             tambahPoinPemain(L, T, id, angka("Tambahan poin"));
-            break;
-        case 2: tampilkanKlasemenTim(L); break;
-        case 3: diskualifikasiTim(L, T, baca("Nama tim")); break;
+        case 2: tampilkanKlasemenTim(L);
+        case 3: diskualifikasiTim(L, T, baca("Nama tim"));
         default: cout << "Pilihan tidak tersedia.\n";
         }
     }
@@ -193,9 +183,8 @@ void menuFiturTambahan(ListParent &L) {
             tim = baca("Tim tujuan");
             cout << (transferPemain(L, id, tim) ? "Transfer berhasil.\n" :
                      "Periksa ID dan pastikan tim tujuan ada dan berbeda.\n");
-            break;
-        case 2: tampilkanMVP(L); break;
-        case 3: jadwalAcak(L); break;
+        case 2: tampilkanMVP(L);
+        case 3: jadwalAcak(L);
         default: cout << "Pilihan tidak tersedia.\n";
         }
     }
@@ -213,10 +202,10 @@ void menu(ListParent &L, BST &T) {
         int op = angka("Pilihan");
         switch (op) {
         case 0: return;
-        case 1: menuMLL(L, T); break;
-        case 2: menuBST(T); break;
-        case 3: menuTurnamen(L, T); break;
-        case 4: menuFiturTambahan(L); break;
+        case 1: menuMLL(L, T);
+        case 2: menuBST(T);
+        case 3: menuTurnamen(L, T);
+        case 4: menuFiturTambahan(L);
         default: cout << "Pilihan tidak tersedia.\n";
         }
     }
